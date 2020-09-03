@@ -19,7 +19,7 @@
             "name": "Linux",
             "includePath": [
                 "${workspaceFolder}/**",
-                "/home/altairwei/usr/Qt5.11.1/5.11.1/gcc_64/**"
+                "/home/altairwei/usr/Qt/5.14.2/gcc_64/**"
             ],
             "defines": [],
             "compilerPath": "/usr/bin/gcc",
@@ -42,6 +42,8 @@
 注意 `includePath` 很重要，需要指向 Qt 库。另外，不同编译工具链下某些设置需要修改，比如使用 VC 编译器需要将 `intelliSenseMode` 指定为 `msvc-x64` ，编译器地址设置可以删除，因为我们使用 CMake Tool 来自动检测工具链。这个设置文件主要用来提供语法检测。
 
 ### 1.3 配置 C/C++ Clang Command Adapter 扩展
+
+**注意：clang 版本可以根据你的需求自由选择。**
 
 首先安装 clang-6.0 ：
 
@@ -76,10 +78,12 @@ CMake 的最佳实践是  out-of-source 构建，所以指定`cmake.buildDirecto
 {
     "cmake.buildDirectory": "${workspaceRoot}/../build-WizNotePlus-VSCode",
     "cmake.configureSettings": {
-        "CMAKE_PREFIX_PATH": "/home/altairwei/usr/Qt5.11.1/5.11.1/gcc_64"
+        "CMAKE_PREFIX_PATH": "/home/altairwei/usr/Qt/5.14.2/gcc_64"
     }
 }
 ```
+
+这里的 `CMAKE_PREFIX_PATH` 主要作为默认设置，我们可以在 `cmake-variants.json` 中定义几套适合不同 Qt 版本的设置。
 
 #### Kits
 
@@ -134,11 +138,72 @@ CMake 的最佳实践是  out-of-source 构建，所以指定`cmake.buildDirecto
 }
 ```
 
- 
+另外，我们也可以设置不同 Qt 库，比如：
+
+```json
+{
+    "buildType": {
+        "default": "Release",
+        "description": "WizNotePlus Option",
+        "choices": {
+            "Debug-Qt5.9": {
+                "short": "Debug-Qt5.9",
+                "long": "Build with debugging information",
+                "buildType": "Debug",
+                "settings": {
+                    "CMAKE_BUILD_TYPE": "Debug",
+                    "BUILD_TESTING": "ON",
+                    "CMAKE_PREFIX_PATH": "/home/altairwei/usr/Qt/5.9.9/gcc_64"
+                }
+            },
+            "Debug-Qt5.12": {
+                "short": "Debug-Qt5.12",
+                "long": "Build with debugging information",
+                "buildType": "Debug",
+                "settings": {
+                    "CMAKE_BUILD_TYPE": "Debug",
+                    "BUILD_TESTING": "ON",
+                    "CMAKE_PREFIX_PATH": "/home/altairwei/usr/Qt/5.12.8/gcc_64"
+                }
+            },
+            "Debug-Qt5.14": {
+                "short": "Debug-Qt5.14",
+                "long": "Build with debugging information",
+                "buildType": "Debug",
+                "settings": {
+                    "CMAKE_BUILD_TYPE": "Debug",
+                    "BUILD_TESTING": "ON",
+                    "CMAKE_PREFIX_PATH": "/home/altairwei/usr/Qt/5.14.2/gcc_64"
+                }
+            },
+            "Debug-Qt5.15": {
+                "short": "Debug-Qt5.15",
+                "long": "Build with debugging information",
+                "buildType": "Debug",
+                "settings": {
+                    "CMAKE_BUILD_TYPE": "Debug",
+                    "BUILD_TESTING": "ON",
+                    "CMAKE_PREFIX_PATH": "/home/altairwei/usr/Qt/5.15.0/gcc_64"
+                }
+            },
+            "Release": {
+                "short": "Release",
+                "long": "Optimize the resulting binaries",
+                "buildType": "Release",
+                "settings": {
+                    "CMAKE_BUILD_TYPE": "Release"
+                }
+            }
+        }
+    }
+}
+```
 
 ## 4 调试应用
 
 ### 4.1 Qt5.11 依赖 OpenSSL v1.0 的相关问题
+
+**注意：Qt 5.12 以后版本依赖于 OpenSSL v1.1**
 
 WizNotePlus 会用到 libQt5Network.so 模块，而该模块是以 OpenSSL v1.0 版本构建的。Ubuntu 18.04 平台系统自带 OpenSSL v1.1，因而运行程序时会出现网络错误的问题。WizNotePlus 项目通过 Conan 引入了 OpenSSL v1.0.2p 用以解决 libQt5Network.so 的依赖问题。
 
@@ -213,6 +278,8 @@ WizNotePlus 会用到 libQt5Network.so 模块，而该模块是以 OpenSSL v1.0 
 
 ## 5 添加打包任务
 
+**注意：wiznoteplus-build 镜像可能更新不及时，如有必要请根据 `.ci/Dockerfile` 自己构建镜像。**
+
 使用 VSCode C/C++ 的任务功能，在 `./.vscode`  下新建 `task.json` ：
 
 ```json
@@ -222,20 +289,46 @@ WizNotePlus 会用到 libQt5Network.so 模块，而该模块是以 OpenSSL v1.0 
     "version": "2.0.0",
     "tasks": [
         {
-            "label": "package WizNotePlus on Ubuntu",
+            "label": "Clear & Build by Docker",
             "type": "shell",
-            "command": "cmake",
+            "problemMatcher": [],
+            "command": "sudo rm -rf _build && docker run -v $PWD:/WizNotePlus -v $PWD/_build:/build-WizNotePlus altairwei/wiznoteplus-build:0.0.5 /WizNotePlus/.ci/build.sh /WizNotePlus /build-WizNotePlus"
+        },
+        {
+            "label": "Build",
+            "group": "build",
+            "type": "shell",
+            "options": {
+                "env": {
+                    "QT_INSTALL_PREFIX": "/home/altairwei/Qt/5.14.1/gcc_64"
+                }
+            },
+            "command": "${workspaceFolder}/.ci/build.sh",
             "args": [
-                "-D", "QTDIR=/home/altairwei/usr/Qt5.11.1/5.11.1/gcc_64",
-                "-D", "GENERATE_PACKAGE=ON",
-                "-P", "${workspaceFolder}/package.cmake"
+                "${workspaceFolder}",
+                "${workspaceFolder}/_build"
+            ],
+            "dependsOrder": "sequence",
+            "dependsOn": [
+                "Mkdir"
             ],
             "presentation": {
                 "reveal": "always",
-                "panel": "shared"
+                "focus": true,
+                "panel":"shared"
             },
             "problemMatcher": []
-        }
+        },
+        {
+            "label": "Mkdir",
+            "type": "shell",
+            "command": "mkdir -p ${workspaceFolder}/_build"
+        },
+        {
+            "label": "Clean",
+            "type": "shell",
+            "command": "rm -rf ${workspaceFolder}/_build"
+        },
     ]
 }
 ```
