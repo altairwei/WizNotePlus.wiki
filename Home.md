@@ -18,6 +18,7 @@ forked from [WizTeam/WizQTClient](https://github.com/WizTeam/WizQTClient)
 ### 开发者文档
 
 * [客户端编译步骤](客户端编译步骤)
+* [如何参与WizNotePlus项目开发](如何参与WizNotePlus项目开发)
 * [使用VSCode开发CMake项目](使用VSCode开发CMake项目)
 * [数据文件夹目录结构](数据文件夹目录结构)
 
