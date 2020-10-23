@@ -52,7 +52,7 @@ git checkout -b feat/new-editor
 ```shell
 git fetch upstream
 git rebase upstream/master
-# (不推荐) 或者另外一种方法：
+# 或者另外一种方法 (不推荐) ：
 git pull upstream master
 ```
 
