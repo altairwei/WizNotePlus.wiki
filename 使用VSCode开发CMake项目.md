@@ -10,7 +10,9 @@
 
 ### 1.2 配置 C/C++ 扩展
 
-在  `./.vscode/c_cpp_properties.json` 文件里写入配置：
+打开命令面板，输入 C/C++: Edit Configurations (JSON) 以生成 `./.vscode/c_cpp_properties.json` 文件，然后修改配置。
+
+**Linux**:
 
 ```json
 {
@@ -19,7 +21,7 @@
             "name": "Linux",
             "includePath": [
                 "${workspaceFolder}/**",
-                "/home/altairwei/usr/Qt/5.14.2/gcc_64/**"
+                "~/usr/Qt/5.14.2/gcc_64/**"
             ],
             "defines": [],
             "compilerPath": "/usr/bin/gcc",
@@ -33,6 +35,31 @@
                 "limitSymbolsToIncludedHeaders": true,
                 "databaseFilename": ""
             }
+        }
+    ],
+    "version": 4
+}
+```
+
+**MacOS**:
+
+```json
+{
+    "configurations": [
+        {
+            "name": "MacOS",
+            "includePath": [
+                "${workspaceFolder}/**",
+                "~/Qt/5.15.2/clang_64"
+            ],
+            "defines": [],
+            "macFrameworkPath": [
+                "/Library/Developer/CommandLineTools/SDKs/MacOSX10.15.sdk/System/Library/Frameworks"
+            ],
+            "compilerPath": "/usr/bin/clang",
+            "cStandard": "c11",
+            "cppStandard": "c++11",
+            "intelliSenseMode": "macos-clang-x64"
         }
     ],
     "version": 4
