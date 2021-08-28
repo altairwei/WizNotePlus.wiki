@@ -50,7 +50,7 @@
             "name": "MacOS",
             "includePath": [
                 "${workspaceFolder}/**",
-                "~/Qt/5.15.2/clang_64"
+                "~/Qt/5.15.2/clang_64/**"
             ],
             "defines": [],
             "macFrameworkPath": [
