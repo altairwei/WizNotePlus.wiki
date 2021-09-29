@@ -228,7 +228,7 @@ CMake 的最佳实践是  out-of-source 构建，所以指定`cmake.buildDirecto
 
 ## 4 调试应用
 
-### 4.1 Qt5.11 依赖 OpenSSL v1.0 的相关问题
+### 4.1 Linux
 
 **注意：Qt 5.12 以后版本依赖于 OpenSSL v1.1**
 
@@ -244,27 +244,7 @@ WizNotePlus 会用到 libQt5Network.so 模块，而该模块是以 OpenSSL v1.0 
 * /etc/ld.so.conf - configuration file for ld.so which lists additional library directories
 * builtin directories - basically /lib and /usr/lib
 
-这意味着我们直接利用环境变量 `LD_LIBRARY_PATH` 可以达到随意设置 OpenSSL v1.0 动态库放置位置的目的。我们可以通过 VSCode C/C++ 扩展的 `launch.json` 来设置每次调试时的环境变量：
-
-```json
-{
-    ...
-    "configurations": [
-        {
-            ...
-            "environment": [
-                {
-                    "name": "LD_LIBRARY_PATH",
-                    "value": "${config:cmake.buildDirectory}/lib:${config:cmake.buildDirectory}/bin"
-                }
-            ],
-            ...
-        }
-    ]
-}
-```
-
-以 Linux 为例：
+这意味着我们直接利用环境变量 `LD_LIBRARY_PATH` 可以达到随意设置 OpenSSL v1.0 动态库放置位置的目的。我们可以通过 VSCode C/C++ 扩展的 `launch.json` 来设置每次调试时的环境变量。
 
 ```json
 {
@@ -281,12 +261,8 @@ WizNotePlus 会用到 libQt5Network.so 模块，而该模块是以 OpenSSL v1.0 
             "cwd": "${workspaceFolder}",
             "environment": [
                 {
-                    "name": "PATH",
-                    "value": "$PATH:$HOME/some_path"
-                },
-                {
-                    "name": "OTHER_VALUE",
-                    "value": "Something something"
+                    "name": "LD_LIBRARY_PATH",
+                    "value": "${config:cmake.buildDirectory}/lib:${config:cmake.buildDirectory}/bin"
                 }
             ],
             "externalConsole": true,
@@ -298,6 +274,42 @@ WizNotePlus 会用到 libQt5Network.so 模块，而该模块是以 OpenSSL v1.0 
                     "ignoreFailures": true
                 }
             ]
+        }
+    ]
+}
+```
+
+#### 4.2 MacOS
+
+在 MacOS 上调试应用程序，可能出现找不到 dylib 的问题，因此我们需要使用 `DYLD_LIBRARY_PATH` 变量指向构建目录中包含缺失 dylib 的文件夹。相关 `launch.json` 配置：
+
+```json
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "(lldb) Launch",
+            "type": "cppdbg",
+            "request": "launch",
+            // Resolved by CMake Tools:
+            "program": "${command:cmake.launchTargetPath}",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}",
+            "environment": [
+                {
+                    // add the directory where our target was built to the PATHs
+                    // it gets resolved by CMake Tools:
+                    "name": "PATH",
+                    "value": "${env:PATH}:${command:cmake.getLaunchTargetDirectory}"
+                },
+                {
+                    "name": "DYLD_LIBRARY_PATH",
+                    "value": "${config:cmake.buildDirectory}/lib:${config:cmake.buildDirectory}/bin"
+                }
+            ],
+            "externalConsole": false,
+            "MIMode": "lldb"
         }
     ]
 }
