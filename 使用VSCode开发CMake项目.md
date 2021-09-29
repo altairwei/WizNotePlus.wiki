@@ -228,7 +228,7 @@ CMake 的最佳实践是  out-of-source 构建，所以指定`cmake.buildDirecto
 
 ## 4 调试应用
 
-### 4.1 Linux
+### 4.1 Linux 相关配置
 
 **注意：Qt 5.12 以后版本依赖于 OpenSSL v1.1**
 
@@ -279,7 +279,7 @@ WizNotePlus 会用到 libQt5Network.so 模块，而该模块是以 OpenSSL v1.0 
 }
 ```
 
-#### 4.2 MacOS
+### 4.2 MacOS 相关配置
 
 在 MacOS 上调试应用程序，可能出现找不到 dylib 的问题，因此我们需要使用 `DYLD_LIBRARY_PATH` 变量指向构建目录中包含缺失 dylib 的文件夹。相关 `launch.json` 配置：
 
