@@ -51,6 +51,13 @@ WindowsArguments = dpiawareness=0
 WizNote.exe -platform windows:dpiawareness=0
 ```
 
+如果你的屏幕放大倍速不是整数，比如 125%，可以这么设置环境变量：
+
+```
+QT_AUTO_SCREEN_SCALE_FACTOR=0
+QT_SCALE_FACTOR=1.25
+```
+
 ### 2.2 MacOS 下通过 Info.plist 设置
 
 MacOS 操作系统实现了虚拟坐标系统，我个人认为它是对 HiDPI 支持最完美的操作系统。Mac 用户几乎不需要特别设置，操作系统以及 Qt 已经为你做好了一切。
