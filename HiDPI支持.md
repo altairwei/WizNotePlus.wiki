@@ -28,7 +28,7 @@ Windows 下设置环境变量后请重启计算机使环境变量在桌面系统
 
 ### 2.1 Windows 下通过 qt.conf 设置
 
-`qt.conf` 文件用来配置 Qt 库的欣慰，包括**重写硬编码的路径**、**配置传入 Platform Plugins 的参数**以及一些其他设置比如 **HiDPI** 相关的支持。这个文件本质上是 INI 格式的纯文本文件，当它被放置在与可执行程序同一目录时，就能够被 `QLibraryInfo` 加载。
+`qt.conf` 文件用来配置 Qt 库的行为，包括**重写硬编码的路径**、**配置传入 Platform Plugins 的参数**以及一些其他设置比如 **HiDPI** 相关的支持。这个文件本质上是 INI 格式的纯文本文件，当它被放置在与可执行程序同一目录时，就能够被 `QLibraryInfo` 加载。
 
 Windows 操作系统通过应用程序的 `DPI Awareness` 等级来控制缩放行为。
 
