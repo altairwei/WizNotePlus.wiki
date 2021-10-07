@@ -51,7 +51,7 @@ WindowsArguments = dpiawareness=0
 WizNote.exe -platform windows:dpiawareness=0
 ```
 
-如果你的屏幕放大倍速不是整数，比如 125%，可以这么设置环境变量：
+如果你的屏幕放大倍数不是整数，比如 125%，而应用程序又没有自动缩放，那么你可以这么设置环境变量：
 
 ```
 QT_AUTO_SCREEN_SCALE_FACTOR=0
