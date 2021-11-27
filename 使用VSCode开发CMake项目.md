@@ -321,6 +321,8 @@ WizNotePlus 会用到 libQt5Network.so 模块，而该模块是以 OpenSSL v1.0 
 
 使用 VSCode C/C++ 的任务功能，在 `./.vscode`  下新建 `task.json` ：
 
+### Windows 相关任务
+
 ```json
 {
     // See https://go.microsoft.com/fwlink/?LinkId=733558
@@ -328,29 +330,27 @@ WizNotePlus 会用到 libQt5Network.so 模块，而该模块是以 OpenSSL v1.0 
     "version": "2.0.0",
     "tasks": [
         {
-            "label": "Clear & Build by Docker",
-            "type": "shell",
-            "problemMatcher": [],
-            "command": "sudo rm -rf _build && docker run -v $PWD:/WizNotePlus -v $PWD/_build:/build-WizNotePlus altairwei/wiznoteplus-build:0.0.5 /WizNotePlus/.ci/build.sh /WizNotePlus /build-WizNotePlus"
-        },
-        {
-            "label": "Build",
+            "label": "Clean & Build",
             "group": "build",
             "type": "shell",
-            "options": {
-                "env": {
-                    "QT_INSTALL_PREFIX": "/home/altairwei/Qt/5.14.1/gcc_64"
-                }
-            },
-            "command": "${workspaceFolder}/.ci/build.sh",
-            "args": [
-                "${workspaceFolder}",
-                "${workspaceFolder}/_build"
-            ],
             "dependsOrder": "sequence",
             "dependsOn": [
+                "Clean",
                 "Mkdir"
             ],
+            "windows": {
+                "options": {
+                    "env": {
+                        "QT_INSTALL_PREFIX": "D:\\Qt\\5.14.2\\msvc2017_64",
+                        "CONAN_CMAKE_GENERATOR": "NMake Makefiles JOM"
+                    }
+                },
+                "command": ".\\.ci\\build.ps1",
+                "args": [
+                    "${workspaceFolder}",
+                    "${workspaceFolder}\\_build"
+                ],
+            },
             "presentation": {
                 "reveal": "always",
                 "focus": true,
@@ -361,12 +361,50 @@ WizNotePlus 会用到 libQt5Network.so 模块，而该模块是以 OpenSSL v1.0 
         {
             "label": "Mkdir",
             "type": "shell",
-            "command": "mkdir -p ${workspaceFolder}/_build"
+            "windows": {
+                "command": "mkdir -Force _build"
+            }
         },
         {
             "label": "Clean",
             "type": "shell",
-            "command": "rm -rf ${workspaceFolder}/_build"
+            "windows": {
+                "command": "rm -Force -Recurse _build"
+            }
+        },
+        {
+            "label": "Update Translation",
+            "type": "shell",
+            "command": "python ${workspaceFolder}/script/update_translations.py",
+            "windows": {
+                "options": {
+                    "env": {
+                        "PATH": "${config:qt.qtdir}/bin;${env:PATH}"
+                    }
+                }
+            },
+        },
+        {
+            "label": "Open Linguist",
+            "type": "shell",
+            "command": "linguist ${workspaceFolder}/i18n/wiznote_zh_CN.ts ${workspaceFolder}/i18n/wiznote_zh_TW.ts",
+            "windows": {
+                "options": {
+                    "env": {
+                        "PATH": "${config:qt.qtdir}/bin;${env:PATH}"
+                    }
+                }
+            },
+        },
+        {
+            "label": "Translate",
+            "type": "shell",
+            "problemMatcher": [],
+            "dependsOrder": "sequence",
+            "dependsOn": [
+                "Update Translation",
+                "Open Linguist"
+            ]
         },
     ]
 }
