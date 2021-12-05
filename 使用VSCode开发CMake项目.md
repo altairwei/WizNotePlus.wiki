@@ -321,8 +321,6 @@ WizNotePlus 会用到 libQt5Network.so 模块，而该模块是以 OpenSSL v1.0 
 
 使用 VSCode C/C++ 的任务功能，在 `./.vscode`  下新建 `task.json` ：
 
-### Windows 相关任务
-
 ```json
 {
     // See https://go.microsoft.com/fwlink/?LinkId=733558
@@ -330,26 +328,32 @@ WizNotePlus 会用到 libQt5Network.so 模块，而该模块是以 OpenSSL v1.0 
     "version": "2.0.0",
     "tasks": [
         {
-            "label": "Clean & Build",
+            "label": "Build",
             "group": "build",
             "type": "shell",
             "dependsOrder": "sequence",
             "dependsOn": [
-                "Clean",
                 "Mkdir"
             ],
+            "options": {
+                "env": {
+                    "QT_INSTALL_PREFIX": "${config:qt.qtdir}"
+                }
+            },
+            "args": [
+                "${workspaceFolder}",
+                "${workspaceFolder}/_build"
+            ],
             "windows": {
+                "command": ".\\.ci\\build.ps1",
                 "options": {
                     "env": {
-                        "QT_INSTALL_PREFIX": "D:\\Qt\\5.14.2\\msvc2017_64",
                         "CONAN_CMAKE_GENERATOR": "NMake Makefiles JOM"
                     }
-                },
-                "command": ".\\.ci\\build.ps1",
-                "args": [
-                    "${workspaceFolder}",
-                    "${workspaceFolder}\\_build"
-                ],
+                }
+            },
+            "osx": {
+                "command": ".ci/build.sh"
             },
             "presentation": {
                 "reveal": "always",
@@ -359,10 +363,23 @@ WizNotePlus 会用到 libQt5Network.so 模块，而该模块是以 OpenSSL v1.0 
             "problemMatcher": []
         },
         {
+            "label": "Clean & Build",
+            "group": "build",
+            "type": "shell",
+            "dependsOrder": "sequence",
+            "dependsOn": [
+                "Clean",
+                "Build"
+            ]
+        },
+        {
             "label": "Mkdir",
             "type": "shell",
             "windows": {
                 "command": "mkdir -Force _build"
+            },
+            "osx": {
+                "command": "mkdir -p _build"
             }
         },
         {
@@ -370,31 +387,30 @@ WizNotePlus 会用到 libQt5Network.so 模块，而该模块是以 OpenSSL v1.0 
             "type": "shell",
             "windows": {
                 "command": "rm -Force -Recurse _build"
+            },
+            "osx": {
+                "command": "rm -rf _build"
             }
         },
         {
             "label": "Update Translation",
             "type": "shell",
             "command": "python ${workspaceFolder}/script/update_translations.py",
-            "windows": {
-                "options": {
-                    "env": {
-                        "PATH": "${config:qt.qtdir}/bin;${env:PATH}"
-                    }
+            "options": {
+                "env": {
+                    "PATH": "${config:qt.qtdir}/bin;${env:PATH}"
                 }
-            },
+            }
         },
         {
             "label": "Open Linguist",
             "type": "shell",
             "command": "linguist ${workspaceFolder}/i18n/wiznote_zh_CN.ts ${workspaceFolder}/i18n/wiznote_zh_TW.ts",
-            "windows": {
-                "options": {
-                    "env": {
-                        "PATH": "${config:qt.qtdir}/bin;${env:PATH}"
-                    }
+            "options": {
+                "env": {
+                    "PATH": "${config:qt.qtdir}/bin;${env:PATH}"
                 }
-            },
+            }
         },
         {
             "label": "Translate",
